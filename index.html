@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>冬松寄信 · Winter Pine Gift</title>
+<style>
+  :root {
+    --bg: #0B1712;
+    --panel: rgba(16, 29, 23, 0.90);
+    --panel-border: rgba(242, 201, 125, 0.22);
+    --ink: #F4EDE0;
+    --sub: #A9B5AA;
+    --accent: #F2C97D;
+    --seal: #B8342A;
+    --input-bg: rgba(8, 17, 13, 0.72);
+    --serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, sans-serif;
+    --mono: "SF Mono", "Menlo", "Courier New", monospace;
+  }
+  body[data-theme="nordic"] {
+    --bg: #F4EDE0;
+    --panel: rgba(250, 246, 237, 0.94);
+    --panel-border: rgba(25, 56, 43, 0.16);
+    --ink: #19382B;
+    --sub: #617168;
+    --accent: #B8342A;
+    --seal: #B8342A;
+    --input-bg: rgba(255, 253, 248, 0.95);
+  }
+  body[data-theme="ascii"] {
+    --bg: #121413;
+    --panel: rgba(24, 27, 25, 0.92);
+    --panel-border: rgba(255, 184, 77, 0.24);
+    --ink: #F2E9D8;
+    --sub: #959B94;
+    --accent: #FFB84D;
+    --seal: #D9534F;
+    --input-bg: rgba(13, 15, 14, 0.85);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); transition: background 0.45s ease, color 0.35s ease;
+  }
+
+  /* Main layout */
+  .app {
+    display: flex; width: 100%; height: 100%; position: relative;
+  }
+  .stage-wrap {
+    flex: 1; position: relative; overflow: hidden; height: 100%;
+  }
+  canvas#stage {
+    display: block; width: 100%; height: 100%;
+  }
+
+  /* Top subtle editorial header */
+  .top-bar {
+    position: absolute; top: 18px; left: 22px; right: 22px;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none; z-index: 10;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--serif); letter-spacing: 0.08em;
+    pointer-events: auto;
+  }
+  .brand-mark {
+    width: 10px; height: 10px; background: var(--seal); transform: rotate(45deg);
+    display: inline-block;
+  }
+  .brand-title { font-size: 17px; font-weight: 700; }
+  .brand-sub { font-size: 12px; color: var(--sub); font-family: var(--mono); letter-spacing: 0.04em; }
+
+  .top-actions {
+    display: flex; gap: 8px; pointer-events: auto;
+  }
+  .pill-btn {
+    border: 1px solid var(--panel-border);
+    background: var(--panel); color: var(--ink);
+    padding: 7px 13px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    backdrop-filter: blur(8px); transition: transform 0.15s ease, border-color 0.2s;
+  }
+  .pill-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .pill-btn.active { border-color: var(--accent); color: var(--accent); }
+
+  /* Floating bottom gift caption bar */
+  .stage-footer {
+    position: absolute; left: 24px; right: 24px; bottom: 22px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    pointer-events: none; z-index: 10;
+  }
+  .countdown-chip {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em;
+    color: var(--accent); opacity: 0.92;
+  }
+  .letter-trigger {
+    pointer-events: auto;
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 10px 20px; border-radius: 999px;
+    background: var(--panel); border: 1px solid var(--panel-border);
+    color: var(--ink); font-size: 13.5px; cursor: pointer;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  }
+  .letter-trigger .wax-dot {
+    width: 12px; height: 12px; border-radius: 50%; background: var(--seal);
+    display: inline-block;
+  }
+
+  /* Hanging Polaroid layer */
+  .polaroid-layer {
+    position: absolute; inset: 0; pointer-events: none; z-index: 6;
+  }
+  .polaroid-card {
+    position: absolute; width: 78px; padding: 5px 5px 16px;
+    background: #FAF6EC; color: #1F1D1A;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.34);
+    transform-origin: 50% -14px;
+    pointer-events: auto; cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    animation: sway 4.2s ease-in-out infinite alternate;
+  }
+  .polaroid-card::before {
+    content: ""; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    width: 2px; height: 12px; background: rgba(242, 201, 125, 0.75);
+  }
+  .polaroid-card:hover {
+    z-index: 20; box-shadow: 0 14px 28px rgba(0,0,0,0.48);
+  }
+  .polaroid-card img {
+    display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #E7DFCF;
+  }
+  .polaroid-card span {
+    display: block; margin-top: 4px; font-size: 9px; text-align: center;
+    font-family: var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  @keyframes sway {
+    0% { transform: translate(-50%, -50%) rotate(var(--r0)); }
+    100% { transform: translate(-50%, -50%) rotate(var(--r1)); }
+  }
+
+  /* Right Editorial Studio Sidebar */
+  .studio {
+    width: 372px; height: 100%; overflow-y: auto;
+    background: var(--panel); border-left: 1px solid var(--panel-border);
+    padding: 22px 20px 28px; z-index: 25;
+    backdrop-filter: blur(14px);
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  body.gift-mode .studio,
+  body.gift-mode .mobile-drawer-btn { display: none !important; }
+
+  .studio-head {
+    border-bottom: 1px solid var(--panel-border); padding-bottom: 12px;
+  }
+  .studio-head h1 {
+    margin: 0; font-family: var(--serif); font-size: 21px; font-weight: 700;
+  }
+  .studio-head p {
+    margin: 5px 0 0; font-size: 12px; color: var(--sub); line-height: 1.5;
+  }
+
+  .sec-label {
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--sub); text-transform: uppercase; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .theme-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .theme-opt {
+    padding: 9px 6px; border-radius: 8px; text-align: center;
+    border: 1px solid var(--panel-border); background: var(--input-bg);
+    color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .theme-opt.active {
+    border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .swatch {
+    width: 14px; height: 14px; border-radius: 50%; margin: 0 auto 5px;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  .seg-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .field-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;
+  }
+  input[type="text"], textarea {
+    width: 100%; background: var(--input-bg); color: var(--ink);
+    border: 1px solid var(--panel-border); border-radius: 8px;
+    padding: 9px 11px; font-size: 13px; font-family: var(--sans);
+    outline: none;
+  }
+  input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 78px; line-height: 1.55; }
+
+  /* Photo upload grid */
+  .photo-list {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
+  }
+  .photo-thumb {
+    position: relative; aspect-ratio: 1 / 1; border-radius: 6px; overflow: hidden;
+    border: 1px solid var(--panel-border); background: #FAF6EC;
+  }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-del {
+    position: absolute; top: 3px; right: 3px; width: 20px; height: 20px;
+    border-radius: 50%; border: none; background: rgba(16,16,16,0.78);
+    color: #fff; font-size: 12px; cursor: pointer; line-height: 20px; padding: 0;
+  }
+
+  .btn-primary {
+    width: 100%; padding: 13px 16px; border-radius: 10px; border: none;
+    background: var(--seal); color: #FAF6EC; font-size: 14px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.04em;
+    transition: transform 0.15s ease, opacity 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); opacity: 0.94; }
+  .btn-secondary {
+    width: 100%; padding: 9px 12px; border-radius: 8px;
+    border: 1px solid var(--panel-border); background: var(--input-bg);
+    color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .hint {
+    font-size: 11.5px; color: var(--sub); line-height: 1.55; margin: 6px 0 0;
+  }
+
+  /* Wax-Seal Envelope Overlay (shown on gift open or preview) */
+  .envelope-overlay {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(9, 15, 12, 0.88);
+    backdrop-filter: blur(12px);
+    display: none; align-items: center; justify-content: center; padding: 24px;
+  }
+  .envelope-overlay.show { display: flex; }
+  .envelope-card {
+    width: min(390px, 92vw); background: #F4EDE0; color: #19382B;
+    border-radius: 6px; padding: 34px 28px 30px; text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    position: relative; border: 1px solid rgba(25,56,43,0.16);
+  }
+  .envelope-card::before {
+    content: ""; position: absolute; inset: 10px;
+    border: 1px solid rgba(25,56,43,0.16); pointer-events: none;
+  }
+  .env-tag {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: #6B786F;
+  }
+  .env-to {
+    font-family: var(--serif); font-size: 26px; font-weight: 700; margin: 14px 0 8px;
+  }
+  .env-sub {
+    font-size: 13px; color: #56635B; margin: 0 0 24px; line-height: 1.6;
+  }
+  .wax-seal-btn {
+    width: 78px; height: 78px; border-radius: 50%; border: none;
+    background: radial-gradient(circle at 32% 30%, #D94D42, #9E231B);
+    color: #FAF6EC; font-family: var(--serif); font-size: 17px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 8px 20px rgba(158,35,27,0.45), inset 0 0 0 4px rgba(255,235,210,0.22);
+    transition: transform 0.2s ease;
+  }
+  .wax-seal-btn:hover { transform: scale(1.06); }
+  .env-from {
+    margin-top: 22px; font-size: 12px; color: #6B786F; font-family: var(--serif);
+  }
+
+  /* Letter & Polaroid Lightbox Modal */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 70;
+    background: rgba(8, 12, 10, 0.78); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-bg.show { display: flex; }
+  .paper-modal {
+    width: min(420px, 92vw); background: #FAF6EC; color: #1C1B18;
+    border-radius: 4px; padding: 28px 26px 24px; position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+  .paper-modal .close-x {
+    position: absolute; top: 12px; right: 14px; border: none; background: transparent;
+    font-size: 22px; color: #666; cursor: pointer;
+  }
+  .letter-body {
+    font-family: var(--serif); font-size: 16px; line-height: 1.9;
+    white-space: pre-wrap; margin: 14px 0 20px; color: #24221E;
+  }
+  .polaroid-big img {
+    width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block;
+    background: #E8E0D0;
+  }
+  .polaroid-big .cap {
+    margin-top: 14px; text-align: center; font-family: var(--serif); font-size: 16px; color: #2A2723;
+  }
+
+  /* Mobile responsive drawer */
+  .mobile-drawer-btn {
+    display: none;
+  }
+  @media (max-width: 860px) {
+    .studio {
+      position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 68vh;
+      border-left: none; border-top: 1px solid var(--panel-border);
+      border-radius: 18px 18px 0 0;
+      transform: translateY(100%); transition: transform 0.3s ease;
+    }
+    .studio.open { transform: translateY(0); }
+    .mobile-drawer-btn { display: inline-flex; }
+  }
+</style>
+</head>
+<body data-theme="pine">
+
+<div class="app">
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="stage"></canvas>
+    <div class="polaroid-layer" id="polaroidLayer"></div>
+
+    <div class="top-bar">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <div>
+          <div class="brand-title" id="brandTitle">冬松寄信</div>
+          <div class="brand-sub" id="brandSub">WINTER PINE · 2026</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" id="musicBtn" title="八音盒旋律">♪ 八音盒</button>
+        <button class="pill-btn" id="previewEnvBtn" title="预览收信人拆封体验">拆封预览</button>
+        <button class="pill-btn mobile-drawer-btn" id="mobileEditBtn">定制</button>
+      </div>
+    </div>
+
+    <div class="stage-footer">
+      <div class="countdown-chip" id="countdownChip"></div>
+      <button class="letter-trigger" id="openLetterBtn">
+        <span class="wax-dot"></span>
+        <span id="footerToLabel">致 亲爱的你 · 点击展信</span>
+      </button>
+    </div>
+  </div>
+
+  <aside class="studio" id="studioPanel">
+    <div class="studio-head">
+      <h1>冬松寄信 · 离线礼物定制台</h1>
+      <p>免费试玩与配色 → 一键导出<strong>永久离线单文件 HTML</strong>，发微信/小红书无需服务器直接拆封。</p>
+    </div>
+
+    <div>
+      <div class="sec-label">1. 视觉风格（零 AI 味实体色板）</div>
+      <div class="theme-grid" id="themeGrid">
+        <button class="theme-opt active" data-val="pine">
+          <div class="swatch" style="background:#0B1712;border-color:#F2C97D"></div>森夜烛火
+        </button>
+        <button class="theme-opt" data-val="nordic">
+          <div class="swatch" style="background:#F4EDE0;border-color:#B8342A"></div>北欧红笺
+        </button>
+        <button class="theme-opt" data-val="ascii">
+          <div class="swatch" style="background:#121413;border-color:#FFB84D"></div>极客代码树
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-label">2. 节日模式</div>
+      <div class="seg-row" id="holidayGrid">
+        <button class="theme-opt active" data-val="xmas">🎄 2026 圣诞树</button>
+        <button class="theme-opt" data-val="newyear">🎆 2027 跨年烟花</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-label">3. 写一封冬日来信</div>
+      <div class="field-row">
+        <input type="text" id="toInput" placeholder="收信人（如：小满）" value="亲爱的你">
+        <input type="text" id="fromInput" placeholder="寄信人（如：阿远）" value="冬日老友">
+      </div>
+      <textarea id="msgInput" placeholder="写下想对 TA 说的话...">今年冬天风有点大，但我把我们最喜欢的几个瞬间都挂在了这棵松树上。
+
+愿 2026 的尾声温柔收场，愿 2027 每一天都有热茶、好消息和你在身边。
+
+圣诞快乐，跨年见。</textarea>
+    </div>
+
+    <div>
+      <div class="sec-label">
+        <span>4. 挂拍立得照片（最多 6 张）</span>
+        <span id="photoCount">0 / 6</span>
+      </div>
+      <div class="seg-row">
+        <button class="btn-secondary" id="uploadTrigger">+ 上传本地照片</button>
+        <button class="btn-secondary" id="samplePhotosBtn">✨ 挂入示例拍立得</button>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" multiple style="display:none">
+      <div class="photo-list" id="photoList"></div>
+      <p class="hint">照片会自动压缩为拍立得方图并内嵌进 HTML，点击树上的拍立得可放大查看。</p>
+    </div>
+
+    <div style="margin-top:auto;padding-top:8px;border-top:1px solid var(--panel-border)">
+      <button class="btn-primary" id="exportBtn">导出永久离线礼物文件 (.html)</button>
+      <p class="hint" id="exportHint">生成的单文件含全部动画、八音盒与照片，离线永久可开，零服务器成本。</p>
+    </div>
+  </aside>
+</div>
+
+<!-- Wax-seal envelope opening screen -->
+<div class="envelope-overlay" id="envelopeOverlay">
+  <div class="envelope-card">
+    <div class="env-tag" id="envTag">WINTER PINE · SPECIAL DELIVERY</div>
+    <div class="env-to" id="envTo">致 亲爱的你</div>
+    <p class="env-sub">有一棵为你点亮的冬日松树和一封信，<br>点击下方火漆印拆封并开启八音盒。</p>
+    <button class="wax-seal-btn" id="breakSealBtn">拆信</button>
+    <div class="env-from" id="envFrom">From 冬日老友</div>
+  </div>
+</div>
+
+<!-- Letter Modal -->
+<div class="modal-bg" id="letterModal">
+  <div class="paper-modal">
+    <button class="close-x" data-close="letterModal">×</button>
+    <div class="env-tag" id="modalTag">WINTER LETTER · 2026</div>
+    <h2 style="font-family:var(--serif);margin:10px 0 6px;font-size:22px" id="modalTo">致 亲爱的你</h2>
+    <div class="letter-body" id="modalBody"></div>
+    <div style="text-align:right;font-family:var(--serif);color:#5B554C;font-size:14px" id="modalFrom">—— 冬日老友</div>
+  </div>
+</div>
+
+<!-- Polaroid Lightbox -->
+<div class="modal-bg" id="polaroidModal">
+  <div class="paper-modal polaroid-big" style="padding:16px 16px 22px;width:min(360px,90vw)">
+    <button class="close-x" data-close="polaroidModal" style="top:6px;right:10px">×</button>
+    <img id="polaroidBigImg" src="" alt="">
+    <div class="cap" id="polaroidBigCap"></div>
+  </div>
+</div>
+
+<!-- Shop Unlock Modal (?shop=1 mode for Xiaohongshu lead-gen) -->
+<div class="modal-bg" id="shopModal">
+  <div class="paper-modal">
+    <button class="close-x" data-close="shopModal">×</button>
+    <div class="env-tag">OFFLINE GIFT EXPORT</div>
+    <h2 style="font-family:var(--serif);margin:8px 0 10px;font-size:20px">解锁永久离线单文件导出</h2>
+    <p style="font-size:13px;color:#555;line-height:1.6;margin:0 0 14px">
+      免费试玩不限次数；如需打包成<strong>永久离线可打开的独立 HTML 文件</strong>（内嵌全部照片与八音盒，发微信不失效），请在小红书店铺拍单后输入解锁口令：
+    </p>
+    <input type="text" id="unlockCodeInput" placeholder="输入解锁口令（演示口令：PINE2026）" style="margin-bottom:10px;background:#fff;color:#111;border:1px solid #ccc">
+    <button class="btn-primary" id="confirmUnlockBtn">验证口令并导出</button>
+    <p class="hint" id="unlockErr" style="color:#B8342A"></p>
+  </div>
+</div>
+
+<script id="gift-data">
+window.__GIFT_DATA__ = null;
+</script>
+
+<script>
+(() => {
+  // === Config ===
+  const SHOP_UNLOCK_CODE = 'PINE2026';
+  const IS_SHOP_GATE = new URLSearchParams(location.search).get('shop') === '1';
+
+  const STATE = {
+    mode: 'studio', // 'studio' | 'gift'
+    theme: 'pine',  // 'pine' | 'nordic' | 'ascii'
+    holiday: 'xmas', // 'xmas' | 'newyear'
+    to: '亲爱的你',
+    from: '冬日老友',
+    message: document.getElementById('msgInput').value,
+    photos: [], // [{ dataUrl, caption }]
+  };
+
+  if (window.__GIFT_DATA__ && typeof window.__GIFT_DATA__ === 'object') {
+    Object.assign(STATE, window.__GIFT_DATA__);
+  }
+
+  // === DOM refs ===
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+  const polaroidLayer = document.getElementById('polaroidLayer');
+  const toInput = document.getElementById('toInput');
+  const fromInput = document.getElementById('fromInput');
+  const msgInput = document.getElementById('msgInput');
+  const photoInput = document.getElementById('photoInput');
+  const photoList = document.getElementById('photoList');
+  const photoCount = document.getElementById('photoCount');
+  const countdownChip = document.getElementById('countdownChip');
+  const footerToLabel = document.getElementById('footerToLabel');
+  const envelopeOverlay = document.getElementById('envelopeOverlay');
+  const musicBtn = document.getElementById('musicBtn');
+
+  // === Web Audio Music Box (0 external audio files!) ===
+  let audioCtx = null, musicPlaying = false, musicTimer = null, noteIdx = 0;
+  // Gentle music box notes (Hz, beats)
+  const MELODY_XMAS = [
+    [392.0,1],[523.25,1],[523.25,0.5],[587.33,0.5],[523.25,0.5],[493.88,0.5],[440.0,1],[440.0,1],
+    [440.0,1],[587.33,1],[587.33,0.5],[659.25,0.5],[587.33,0.5],[523.25,0.5],[493.88,1],[392.0,1],
+    [392.0,1],[659.25,1],[659.25,0.5],[698.46,0.5],[659.25,0.5],[587.33,0.5],[523.25,1],[440.0,1],
+    [392.0,0.5],[392.0,0.5],[440.0,1],[587.33,1],[493.88,1],[523.25,2]
+  ];
+  const MELODY_NY = [
+    [392.0,1],[523.25,1.5],[523.25,0.5],[523.25,1],[659.25,1],[587.33,1.5],[523.25,0.5],[587.33,1],[659.25,1],
+    [523.25,1.5],[523.25,0.5],[659.25,1],[783.99,1],[880.0,3],[0,1]
+  ];
+
+  function playBell(freq) {
+    if (!freq) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const over = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+    over.type = 'triangle'; over.frequency.setValueAtTime(freq * 2, now);
+    const overGain = audioCtx.createGain();
+    overGain.gain.setValueAtTime(0.06, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.11, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
+    osc.connect(gain); over.connect(overGain); overGain.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now); over.start(now);
+    osc.stop(now + 1.4); over.stop(now + 1.4);
+  }
+
+  function stepMusic() {
+    if (!musicPlaying) return;
+    const mel = STATE.holiday === 'newyear' ? MELODY_NY : MELODY_XMAS;
+    const [freq, dur] = mel[noteIdx % mel.length];
+    playBell(freq);
+    noteIdx++;
+    musicTimer = setTimeout(stepMusic, dur * 430);
+  }
+
+  function startMusic() {
+    if (musicPlaying) return;
+    musicPlaying = true;
+    musicBtn.classList.add('active');
+    musicBtn.textContent = '♪ 播放中';
+    stepMusic();
+  }
+  function stopMusic() {
+    musicPlaying = false;
+    clearTimeout(musicTimer);
+    musicBtn.classList.remove('active');
+    musicBtn.textContent = '♪ 八音盒';
+  }
+  musicBtn.addEventListener('click', () => musicPlaying ? stopMusic() : startMusic());
+
+  // === Tree & Snow Canvas Engine ===
+  let W = 800, H = 600, DPR = Math.min(window.devicePixelRatio || 1, 2);
+  function resize() {
+    const r = stageWrap.getBoundingClientRect();
+    W = Math.max(300, r.width);
+    H = Math.max(400, r.height);
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    renderPolaroidOrnaments();
+  }
+  window.addEventListener('resize', resize);
+
+  // Deterministic pseudo-random
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rand = mulberry32(20261225);
+
+  // 3D spiral pine needles & fairy lights
+  const needles = Array.from({ length: 420 }, (_, i) => {
+    const u = i / 420; // 0 = top, 1 = bottom
+    const angle = u * Math.PI * 22 + rand() * 0.6;
+    const radius = Math.pow(u, 0.88) * 0.96 + (rand() - 0.5) * 0.08;
+    const isLight = i % 7 === 0;
+    const isBerry = i % 19 === 0;
+    return { u, angle, radius, isLight, isBerry, size: 1.6 + rand() * 2.4, phase: rand() * Math.PI * 2 };
+  });
+
+  // Snowflakes
+  const snow = Array.from({ length: 85 }, () => ({
+    x: rand(), y: rand(), r: 1.2 + rand() * 2.6, speed: 0.025 + rand() * 0.055, drift: rand() * Math.PI * 2
+  }));
+
+  // Fireworks for 2027 New Year mode
+  const fireworks = Array.from({ length: 5 }, (_, i) => ({
+    cx: 0.18 + i * 0.16, cy: 0.16 + (i % 2) * 0.12, phase: i * 1.15
+  }));
+
+  const ASCII_ROWS = [
+    '★',
+    '^*^',
+    '/*o*\\',
+    '/*+@+*\\',
+    '/*o***o*\\',
+    '/*+**@**+*\\',
+    '/*o*+*o*+*o*\\',
+    '/*@***+***@***\\',
+    '/*o*+*@***+*o*+*\\',
+    '/*+***o*@*o***+***\\',
+    '/*o*@*+***+*@*o*+*o*\\',
+    '/*+***o*+*@*+*o***+***\\',
+    '/*o*+***@*o*+*@***+*o*+*\\',
+    '|||'
+  ];
+
+  function drawPineTree(t) {
+    const cx = W / 2;
+    const treeTop = H * 0.16;
+    const treeH = Math.min(H * 0.62, 540);
+    const maxR = Math.min(W * 0.34, treeH * 0.44);
+
+    // Subtle warm candlelight ambient behind tree (NO blue-purple!)
+    if (STATE.theme === 'pine') {
+      const g = ctx.createRadialGradient(cx, treeTop + treeH * 0.48, 12, cx, treeTop + treeH * 0.5, maxR * 1.9);
+      g.addColorStop(0, 'rgba(242, 201, 125, 0.16)');
+      g.addColorStop(0.55, 'rgba(26, 68, 49, 0.18)');
+      g.addColorStop(1, 'rgba(11, 23, 18, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Trunk
+    ctx.fillStyle = STATE.theme === 'nordic' ? '#5A3E2B' : '#3C2A1E';
+    ctx.fillRect(cx - 12, treeTop + treeH - 8, 24, 42);
+
+    // Layered botanical silhouette for depth
+    const layers = 6;
+    for (let l = 0; l < layers; l++) {
+      const y0 = treeTop + (l / layers) * treeH * 0.82;
+      const y1 = y0 + treeH * 0.30;
+      const hw = maxR * (0.28 + (l / layers) * 0.78);
+      ctx.fillStyle = STATE.theme === 'nordic'
+        ? (l % 2 === 0 ? 'rgba(25, 56, 43, 0.92)' : 'rgba(34, 74, 57, 0.90)')
+        : (l % 2 === 0 ? 'rgba(18, 52, 37, 0.72)' : 'rgba(24, 66, 47, 0.68)');
+      ctx.beginPath();
+      ctx.moveTo(cx, y0);
+      ctx.lineTo(cx + hw, y1);
+      ctx.quadraticCurveTo(cx, y1 + 14, cx - hw, y1);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 3D rotating golden garland & ornaments
+    const rot = t * 0.45;
+    const sorted = needles.map(n => {
+      const a = n.angle + rot;
+      const z = Math.sin(a);
+      const x = cx + Math.cos(a) * n.radius * maxR;
+      const y = treeTop + n.u * treeH + z * 10 * n.radius;
+      return { ...n, x, y, z };
+    }).sort((a, b) => a.z - b.z);
+
+    for (const p of sorted) {
+      const depthAlpha = 0.38 + (p.z + 1) * 0.31;
+      const twinkle = 0.65 + 0.35 * Math.sin(t * 3.1 + p.phase);
+      if (p.isBerry) {
+        ctx.fillStyle = `rgba(198, 56, 46, ${depthAlpha})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 1.45, 0, Math.PI * 2); ctx.fill();
+      } else if (p.isLight) {
+        ctx.fillStyle = STATE.theme === 'nordic'
+          ? `rgba(218, 165, 62, ${depthAlpha * twinkle})`
+          : `rgba(255, 224, 150, ${depthAlpha * twinkle})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 1.35, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = STATE.theme === 'nordic'
+          ? `rgba(244, 237, 224, ${depthAlpha * 0.28})`
+          : `rgba(118, 178, 142, ${depthAlpha * 0.48})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.72, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Star topper
+    drawStar(cx, treeTop - 6, 5, 18, 8, STATE.theme === 'nordic' ? '#B8342A' : '#F6D383');
+  }
+
+  function drawAsciiTree(t) {
+    const cx = W / 2;
+    const fontSize = Math.max(15, Math.min(26, Math.floor(Math.min(W, H) / 28)));
+    const lineH = fontSize * 1.45;
+    const totalH = ASCII_ROWS.length * lineH;
+    const startY = H * 0.48 - totalH / 2;
+
+    ctx.save();
+    ctx.font = `700 ${fontSize}px ${getComputedStyle(document.body).getPropertyValue('--mono')}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    ASCII_ROWS.forEach((row, rIdx) => {
+      const y = startY + rIdx * lineH;
+      const chars = [...row];
+      const charW = fontSize * 0.72;
+      const x0 = cx - ((chars.length - 1) * charW) / 2;
+      chars.forEach((ch, cIdx) => {
+        const x = x0 + cIdx * charW;
+        const pulse = Math.sin(t * 3.4 + rIdx * 0.7 + cIdx * 1.1);
+        if (ch === '★') ctx.fillStyle = '#FFD36E';
+        else if (ch === 'o' || ch === '@') ctx.fillStyle = pulse > 0 ? '#E86A58' : '#FFB84D';
+        else if (ch === '+') ctx.fillStyle = pulse > 0.2 ? '#FFF1C1' : '#7CE0B0';
+        else if (ch === '|') ctx.fillStyle = '#8C6239';
+        else ctx.fillStyle = '#53A882';
+        ctx.fillText(ch, x, y);
+      });
+    });
+    ctx.restore();
+  }
+
+  function drawStar(cx, cy, spikes, outerR, innerR, color) {
+    let rot = (Math.PI / 2) * 3;
+    const step = Math.PI / spikes;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - outerR);
+    for (let i = 0; i < spikes; i++) {
+      ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+      rot += step;
+      ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+      rot += step;
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFireworks(t) {
+    if (STATE.holiday !== 'newyear') return;
+    for (const fw of fireworks) {
+      const u = (t * 0.42 + fw.phase) % 1;
+      const cx = fw.cx * W, cy = fw.cy * H;
+      const rad = u * 95;
+      const alpha = Math.max(0, 1 - u * 1.15);
+      for (let k = 0; k < 18; k++) {
+        const ang = (k / 18) * Math.PI * 2;
+        const x = cx + Math.cos(ang) * rad;
+        const y = cy + Math.sin(ang) * rad + u * u * 26;
+        ctx.fillStyle = STATE.theme === 'nordic'
+          ? `rgba(184, 52, 42, ${alpha * 0.72})`
+          : `rgba(246, 211, 131, ${alpha * 0.85})`;
+        ctx.beginPath(); ctx.arc(x, y, 2.2 * (1 - u * 0.5), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
+  function drawSnow(dt) {
+    ctx.fillStyle = STATE.theme === 'nordic' ? 'rgba(25, 56, 43, 0.14)' : 'rgba(244, 237, 224, 0.55)';
+    for (const s of snow) {
+      s.y += s.speed * dt;
+      if (s.y > 1.02) { s.y = -0.02; s.x = Math.random(); }
+      const x = (s.x + Math.sin(s.y * 8 + s.drift) * 0.015) * W;
+      const y = s.y * H;
+      ctx.beginPath(); ctx.arc(x, y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    const t = ts / 1000;
+
+    ctx.clearRect(0, 0, W, H);
+    drawFireworks(t);
+    if (STATE.theme === 'ascii') drawAsciiTree(t);
+    else drawPineTree(t);
+    drawSnow(dt);
+
+    requestAnimationFrame(frame);
+  }
+
+  // === Hanging Polaroid Ornaments ===
+  // 6 curated anchor positions around the tree silhouette (% of stage)
+  const ANCHORS = [
+    [0.39, 0.34, -7], [0.61, 0.37, 6],
+    [0.33, 0.51, -5], [0.66, 0.53, 7],
+    [0.38, 0.67, 5],  [0.62, 0.69, -6]
+  ];
+
+  function renderPolaroidOrnaments() {
+    polaroidLayer.innerHTML = '';
+    STATE.photos.forEach((ph, idx) => {
+      const [ax, ay, rot] = ANCHORS[idx % ANCHORS.length];
+      const el = document.createElement('div');
+      el.className = 'polaroid-card';
+      el.style.left = `${ax * 100}%`;
+      el.style.top = `${ay * 100}%`;
+      el.style.setProperty('--r0', `${rot - 2.5}deg`);
+      el.style.setProperty('--r1', `${rot + 2.5}deg`);
+      el.style.animationDelay = `${idx * 0.4}s`;
+      el.innerHTML = `<img src="${ph.dataUrl}" alt=""><span>${escapeHtml(ph.caption || '冬日瞬间')}</span>`;
+      el.addEventListener('click', () => {
+        document.getElementById('polaroidBigImg').src = ph.dataUrl;
+        document.getElementById('polaroidBigCap').textContent = ph.caption || '挂在冬松上的回忆';
+        document.getElementById('polaroidModal').classList.add('show');
+      });
+      polaroidLayer.appendChild(el);
+    });
+  }
+
+  function renderPhotoThumbs() {
+    photoList.innerHTML = '';
+    photoCount.textContent = `${STATE.photos.length} / 6`;
+    STATE.photos.forEach((ph, idx) => {
+      const item = document.createElement('div');
+      item.className = 'photo-thumb';
+      item.innerHTML = `<img src="${ph.dataUrl}" alt=""><button class="photo-del" title="移除">×</button>`;
+      item.querySelector('.photo-del').addEventListener('click', () => {
+        STATE.photos.splice(idx, 1);
+        renderPhotoThumbs();
+        renderPolaroidOrnaments();
+      });
+      photoList.appendChild(item);
+    });
+  }
+
+  // Auto-compress uploaded photo into square Polaroid JPEG (keeps exported HTML small!)
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const size = Math.min(540, Math.min(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = c.height = size;
+          const g = c.getContext('2d');
+          const sx = (img.width - Math.min(img.width, img.height)) / 2;
+          const sy = (img.height - Math.min(img.width, img.height)) / 2;
+          const s = Math.min(img.width, img.height);
+          g.drawImage(img, sx, sy, s, s, 0, 0, size, size);
+          resolve(c.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Generate 3 charming built-in retro winter illustrated Polaroids (for 1-click Xiaohongshu demo!)
+  function makeSamplePolaroid(title, bg1, bg2, emoji) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 360;
+    const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 360, 360);
+    gr.addColorStop(0, bg1); gr.addColorStop(1, bg2);
+    g.fillStyle = gr; g.fillRect(0, 0, 360, 360);
+    // Soft snow dots
+    g.fillStyle = 'rgba(255,250,240,0.35)';
+    for (let i = 0; i < 28; i++) {
+      g.beginPath(); g.arc((i * 53) % 360, (i * 89) % 360, 2 + (i % 4), 0, Math.PI * 2); g.fill();
+    }
+    g.font = '96px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(emoji, 180, 162);
+    g.font = '600 22px "Songti SC", Georgia, serif';
+    g.fillStyle = '#FAF6EC';
+    g.fillText(title, 180, 286);
+    return { dataUrl: c.toDataURL('image/jpeg', 0.82), caption: title };
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  // === Sync UI from STATE ===
+  function syncUI() {
+    document.body.setAttribute('data-theme', STATE.theme);
+    document.body.classList.toggle('gift-mode', STATE.mode === 'gift');
+
+    document.querySelectorAll('#themeGrid .theme-opt').forEach(b => b.classList.toggle('active', b.dataset.val === STATE.theme));
+    document.querySelectorAll('#holidayGrid .theme-opt').forEach(b => b.classList.toggle('active', b.dataset.val === STATE.holiday));
+
+    toInput.value = STATE.to;
+    fromInput.value = STATE.from;
+    msgInput.value = STATE.message;
+
+    const toSafe = STATE.to.trim() || '亲爱的你';
+    const fromSafe = STATE.from.trim() || '冬日老友';
+    footerToLabel.textContent = `致 ${toSafe} · 点击展信`;
+    document.getElementById('envTo').textContent = `致 ${toSafe}`;
+    document.getElementById('envFrom').textContent = `From ${fromSafe}`;
+    document.getElementById('modalTo').textContent = `致 ${toSafe}`;
+    document.getElementById('modalFrom').textContent = `—— ${fromSafe}`;
+    document.getElementById('modalBody').textContent = STATE.message;
+    document.getElementById('brandSub').textContent = STATE.holiday === 'newyear' ? 'NEW YEAR · 2027' : 'WINTER PINE · 2026';
+
+    renderPhotoThumbs();
+    renderPolaroidOrnaments();
+    updateCountdown();
+  }
+
+  function updateCountdown() {
+    const now = new Date();
+    const target = STATE.holiday === 'newyear'
+      ? new Date('2027-01-01T00:00:00+08:00')
+      : new Date('2026-12-25T00:00:00+08:00');
+    const diff = target - now;
+    if (diff <= 0) {
+      countdownChip.textContent = STATE.holiday === 'newyear' ? 'HAPPY NEW YEAR 2027' : 'MERRY CHRISTMAS 2026';
+      return;
+    }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    countdownChip.textContent = STATE.holiday === 'newyear'
+      ? `距 2027 跨年还有 ${d} 天 ${h} 时 ${m} 分`
+      : `距 2026 圣诞夜还有 ${d} 天 ${h} 时 ${m} 分`;
+  }
+  setInterval(updateCountdown, 30000);
+
+  // === Standalone Offline Single-File HTML Exporter ===
+  function doExportOfflineHtml() {
+    const payload = {
+      mode: 'gift',
+      theme: STATE.theme,
+      holiday: STATE.holiday,
+      to: STATE.to.trim() || '亲爱的你',
+      from: STATE.from.trim() || '冬日老友',
+      message: STATE.message,
+      photos: STATE.photos,
+    };
+    const safeJson = JSON.stringify(payload).replace(/<\/script>/gi, '<\\/script>');
+    const docHtml = '<!doctype html>\n' + document.documentElement.outerHTML
+      .replace(/<script id="gift-data">[\s\S]*?<\/script>/, `<script id="gift-data">\nwindow.__GIFT_DATA__ = ${safeJson};\n<\/script>`);
+
+    const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const fname = `给${payload.to.replace(/[\\/:*?"<>|]/g, '')}的冬日来信.html`;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  // === Event bindings ===
+  document.querySelectorAll('#themeGrid .theme-opt').forEach(btn => {
+    btn.addEventListener('click', () => { STATE.theme = btn.dataset.val; syncUI(); });
+  });
+  document.querySelectorAll('#holidayGrid .theme-opt').forEach(btn => {
+    btn.addEventListener('click', () => { STATE.holiday = btn.dataset.val; syncUI(); });
+  });
+  toInput.addEventListener('input', () => { STATE.to = toInput.value; syncUI(); });
+  fromInput.addEventListener('input', () => { STATE.from = fromInput.value; syncUI(); });
+  msgInput.addEventListener('input', () => { STATE.message = msgInput.value; syncUI(); });
+
+  document.getElementById('uploadTrigger').addEventListener('click', () => photoInput.click());
+  photoInput.addEventListener('change', async () => {
+    for (const f of Array.from(photoInput.files || [])) {
+      if (STATE.photos.length >= 6) break;
+      const dataUrl = await compressImage(f);
+      const cap = f.name.replace(/\.[^.]+$/, '').slice(0, 10) || '冬日记忆';
+      STATE.photos.push({ dataUrl, caption: cap });
+    }
+    photoInput.value = '';
+    syncUI();
+  });
+
+  document.getElementById('samplePhotosBtn').addEventListener('click', () => {
+    STATE.photos = [
+      makeSamplePolaroid('初雪热红酒', '#274336', '#101F18', '🍷'),
+      makeSamplePolaroid('十二月街角', '#6B2B26', '#2B1110', '🧣'),
+      makeSamplePolaroid('跨年倒计时', '#384654', '#161D24', '✨'),
+    ];
+    syncUI();
+  });
+
+  document.getElementById('openLetterBtn').addEventListener('click', () => {
+    document.getElementById('letterModal').classList.add('show');
+  });
+  document.getElementById('previewEnvBtn').addEventListener('click', () => {
+    envelopeOverlay.classList.add('show');
+  });
+  document.getElementById('breakSealBtn').addEventListener('click', () => {
+    envelopeOverlay.classList.remove('show');
+    startMusic();
+  });
+
+  document.getElementById('mobileEditBtn').addEventListener('click', () => {
+    document.getElementById('studioPanel').classList.toggle('open');
+  });
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.dataset.close).classList.remove('show');
+    });
+  });
+  document.querySelectorAll('.modal-bg').forEach(bg => {
+    bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('show'); });
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    if (IS_SHOP_GATE) {
+      document.getElementById('unlockErr').textContent = '';
+      document.getElementById('shopModal').classList.add('show');
+    } else {
+      doExportOfflineHtml();
+    }
+  });
+  document.getElementById('confirmUnlockBtn').addEventListener('click', () => {
+    const code = document.getElementById('unlockCodeInput').value.trim().toUpperCase();
+    if (code === SHOP_UNLOCK_CODE) {
+      document.getElementById('shopModal').classList.remove('show');
+      doExportOfflineHtml();
+    } else {
+      document.getElementById('unlockErr').textContent = '口令不正确（演示口令：PINE2026）';
+    }
+  });
+
+  // Boot
+  syncUI();
+  resize();
+  if (STATE.mode === 'gift') {
+    envelopeOverlay.classList.add('show');
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
